@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" fill="none">
+  <style>
+    .if-bg {
+      fill: #16181B;
+      stroke: rgba(255, 255, 255, 0.14);
+      stroke-width: 1.5;
+    }
+    .if-shadow {
+      fill: #000000;
+    }
+    .if-glyph {
+      fill: #D1FE17;
+    }
+    @media (prefers-color-scheme: dark) {
+      .if-bg {
+        fill: #0F1113;
+        stroke: rgba(255, 255, 255, 0.24);
+      }
+    }
+  </style>
+  <path
+    class="if-bg"
+    d="M 24 1 C 41 1 47 7 47 24 C 47 41 41 47 24 47 C 7 47 1 41 1 24 C 1 7 7 1 24 1 Z"
+  />
+  <g transform="translate(9 10) scale(2)">
+    <path
+      class="if-shadow"
+      transform="translate(1.5 1.5)"
+      d="M0 0H3V3H0ZM0 5H3V13H0ZM7 0H14V3H8V5H12V8H8V13H5V2H6V1H7Z"
+    />
+    <path
+      class="if-shadow"
+      transform="translate(0.75 0.75)"
+      d="M0 0H3V3H0ZM0 5H3V13H0ZM7 0H14V3H8V5H12V8H8V13H5V2H6V1H7Z"
+    />
+    <path
+      class="if-glyph"
+      d="M0 0H3V3H0ZM0 5H3V13H0ZM7 0H14V3H8V5H12V8H8V13H5V2H6V1H7Z"
+    />
+  </g>
+</svg>
