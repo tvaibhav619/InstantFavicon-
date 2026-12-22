@@ -214,10 +214,13 @@ export const EMOJI_CATALOG: EmojiItem[] = [
   { char: '🦄', name: 'Unicorn', keywords: ['startup', 'magic', 'rare'] },
 ];
 
-// Crisp geometric SVG mark used as the default zero-upload Demo Icon
-export const DEMO_SVG_RAW = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none">
-  <path d="M71 14L29 72H61L55 114L99 56H67L71 14Z" fill="#D1FE17"/>
-  <path d="M71 14L29 72H61L55 114L99 56H67L71 14Z" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="3" stroke-linejoin="round"/>
+// Crisp official iF bitmap SVG mark used as the default zero-upload Demo Icon
+export const DEMO_SVG_RAW = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" fill="none">
+  <g transform="translate(9 10) scale(2)">
+    <path fill="#000000" transform="translate(1.5 1.5)" d="M0 0H3V3H0ZM0 5H3V13H0ZM7 0H14V3H8V5H12V8H8V13H5V2H6V1H7Z"/>
+    <path fill="#000000" transform="translate(0.75 0.75)" d="M0 0H3V3H0ZM0 5H3V13H0ZM7 0H14V3H8V5H12V8H8V13H5V2H6V1H7Z"/>
+    <path fill="#D1FE17" d="M0 0H3V3H0ZM0 5H3V13H0ZM7 0H14V3H8V5H12V8H8V13H5V2H6V1H7Z"/>
+  </g>
 </svg>`;
 
 export const DEMO_SVG_DATA_URL = `data:image/svg+xml;utf8,${encodeURIComponent(DEMO_SVG_RAW)}`;
@@ -225,7 +228,7 @@ export const DEMO_SVG_DATA_URL = `data:image/svg+xml;utf8,${encodeURIComponent(D
 export const DEFAULT_DEMO_CONFIG: FaviconConfig = {
   mode: 'image',
   imageDataUrl: DEMO_SVG_DATA_URL,
-  imageName: 'instantfavicon-demo.svg',
+  imageName: 'instantfavicon-mark.svg',
   isSvgImage: true,
 
   text: 'IF',

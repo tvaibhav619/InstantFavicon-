@@ -8,7 +8,7 @@ import { Header } from './components/Header';
 import { HeroIntro } from './components/HeroIntro';
 import { LivePreviewPanel } from './components/LivePreviewPanel';
 import { Toast, ToastMessage } from './components/Toast';
-import { FaviconConfig, InputMode } from './types/favicon';
+import { FaviconConfig } from './types/favicon';
 import { validateAndReadImageFile } from './utils/canvasRenderer';
 import {
   downloadAllZip,
@@ -31,6 +31,7 @@ export default function App() {
   const canUndo = history.past.length > 0;
   const canRedo = history.future.length > 0;
 
+  const [activeSection, setActiveSection] = useState<string>('studio');
   const [isDraggingFile, setIsDraggingFile] = useState(false);
   const [uploadError, setUploadError] = useState<string | null>(null);
   const [isExporting, setIsExporting] = useState(false);
@@ -57,7 +58,7 @@ export default function App() {
   const handleResetDemo = useCallback(() => {
     setUploadError(null);
     dispatch({ type: 'RESET' });
-    showToast('success', 'Demo icon restored');
+    showToast('success', 'Official iF mark restored');
   }, [showToast]);
 
   const handleUploadFile = useCallback(
@@ -84,6 +85,36 @@ export default function App() {
     },
     [showToast]
   );
+
+  // Scroll spy for header active section indicator
+  useEffect(() => {
+    const ids = ['studio', 'previews', 'checker', 'export'];
+    const handleScroll = () => {
+      const atBottom =
+        window.innerHeight + window.scrollY >=
+        document.documentElement.scrollHeight - 60;
+      if (atBottom) {
+        setActiveSection('export');
+        return;
+      }
+
+      const anchor = window.scrollY + Math.min(window.innerHeight * 0.35, 300);
+      let current = 'studio';
+      for (const id of ids) {
+        const el = document.getElementById(id);
+        if (!el) continue;
+        const top = el.getBoundingClientRect().top + window.scrollY;
+        if (anchor >= top) {
+          current = id;
+        }
+      }
+      setActiveSection(current);
+    };
+
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    handleScroll();
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, []);
 
   // Global keyboard shortcuts: Undo (Ctrl/Cmd+Z) & Redo (Ctrl/Cmd+Shift+Z)
   useEffect(() => {
@@ -232,24 +263,24 @@ export default function App() {
   }, [config, showToast]);
 
   const handleCopySnippet = useCallback(
-    async (code: string, label: string) => {
+    async (code: string, label: string): Promise<boolean> => {
       try {
         await navigator.clipboard.writeText(code);
         showToast('success', `Copied ${label} snippet to clipboard`);
+        return true;
       } catch {
         showToast('error', 'Clipboard write denied by browser.');
+        return false;
       }
     },
     [showToast]
   );
 
-  const handleNavigateSource = useCallback((mode: InputMode) => {
-    dispatch({ type: 'UPDATE', patch: { mode } });
-    document.getElementById('studio')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-  }, []);
-
   const handleNavigateSection = useCallback((sectionId: string) => {
-    document.getElementById(sectionId)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    setActiveSection(sectionId);
+    document
+      .getElementById(sectionId)
+      ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }, []);
 
   const handleImportFromChecker = useCallback(
@@ -286,45 +317,59 @@ export default function App() {
         },
       });
       showToast('success', `Imported ${params.domainUrl} into Studio`);
-      document.getElementById('studio')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      handleNavigateSection('studio');
     },
-    [showToast]
+    [handleNavigateSection, showToast]
   );
 
   return (
-    <div id="top" className="min-h-screen flex flex-col bg-[#000000] text-white">
+    <div
+      id="top"
+      className="min-h-screen flex flex-col bg-[var(--surface-canvas)] text-[var(--text-primary)]"
+    >
       <Header
-        activeMode={config.mode}
+        activeSection={activeSection}
         isExporting={isExporting}
         justDownloadedZip={justDownloadedZip}
-        onNavigateSource={handleNavigateSource}
         onNavigateSection={handleNavigateSection}
         onDownloadZip={handleDownloadZip}
       />
 
-      <HeroIntro
-        canUndo={canUndo}
-        canRedo={canRedo}
-        onUndo={() => dispatch({ type: 'UNDO' })}
-        onRedo={() => dispatch({ type: 'REDO' })}
-        onResetDemo={handleResetDemo}
-      />
+      <HeroIntro onOpenChecker={() => handleNavigateSection('checker')} />
 
-      <div id="studio" className="mx-auto flex w-full max-w-[1600px] flex-1 flex-col lg:flex-row scroll-mt-16">
-        <ControlPanel
-          config={config}
-          uploadError={uploadError}
-          onUpdate={handleUpdate}
-          onUploadFile={handleUploadFile}
-          onClearError={() => setUploadError(null)}
-          onResetDemo={handleResetDemo}
-        />
+      <main className="mx-auto w-full max-w-[1480px] flex-1 px-4 py-6 sm:px-6 sm:py-8 lg:px-8 space-y-12 sm:space-y-16">
+        {/* Split Studio Workbench: Sticky Control Rail + Live Multi-Surface Previews */}
+        <div
+          id="studio"
+          className="flex flex-col lg:flex-row lg:items-start gap-6 lg:gap-8 scroll-mt-20"
+        >
+          <ControlPanel
+            config={config}
+            uploadError={uploadError}
+            onUpdate={handleUpdate}
+            onUploadFile={handleUploadFile}
+            onClearError={() => setUploadError(null)}
+            onResetDemo={handleResetDemo}
+          />
 
-        <main className="flex-1 min-w-0 bg-[#000000] p-4 sm:p-6 lg:p-8 space-y-6">
-          <LivePreviewPanel config={config} onUpdate={handleUpdate} />
+          <LivePreviewPanel
+            config={config}
+            canUndo={canUndo}
+            canRedo={canRedo}
+            onUndo={() => dispatch({ type: 'UNDO' })}
+            onRedo={() => dispatch({ type: 'REDO' })}
+            onResetDemo={handleResetDemo}
+            onUpdate={handleUpdate}
+          />
+        </div>
 
+        {/* Full-Width Favicon Checker & Live Tester */}
+        <div className="border-t border-[var(--border-subtle)] pt-10 sm:pt-12">
           <FaviconCheckerSection onImportIntoGenerator={handleImportFromChecker} />
+        </div>
 
+        {/* Full-Width Export & Developer Handoff */}
+        <div className="border-t border-[var(--border-subtle)] pt-10 sm:pt-12">
           <ExportSection
             config={config}
             isExporting={isExporting}
@@ -334,17 +379,20 @@ export default function App() {
             onDownloadSvg={handleDownloadSvg}
             onCopySnippet={handleCopySnippet}
           />
-        </main>
-      </div>
+        </div>
+      </main>
 
-      <footer className="border-t border-white/10 bg-[#000000] px-4 py-4 sm:px-6">
-        <div className="mx-auto flex max-w-[1600px] flex-col sm:flex-row items-center justify-between gap-2 text-xs text-[#828282]">
+      <footer className="mt-8 border-t border-[var(--border-default)] bg-[var(--surface-canvas)] px-4 py-5 sm:px-6 lg:px-8">
+        <div className="mx-auto flex max-w-[1480px] flex-col sm:flex-row items-center justify-between gap-2 text-xs text-[var(--text-muted)]">
           <div className="flex items-center gap-2">
-            <ShieldCheck className="h-3.5 w-3.5 text-[#B4CDFF]" />
-            <span>100% Private — Processed Locally in Your Browser</span>
+            <ShieldCheck
+              className="h-4 w-4 text-[var(--accent-info)]"
+              aria-hidden="true"
+            />
+            <span>100% Private — Icons Generated Locally in Your Browser</span>
           </div>
           <div className="flex items-center gap-2">
-            <span>Zero uploads</span>
+            <span>Zero logins</span>
             <span aria-hidden="true">·</span>
             <span>Zero tracking</span>
             <span aria-hidden="true">·</span>

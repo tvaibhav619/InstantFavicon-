@@ -18,21 +18,31 @@ export function Toast({ toast, onDismiss }: ToastProps) {
     <div
       role="status"
       aria-live="polite"
-      className="fixed bottom-5 right-5 z-50 flex items-center gap-2.5 rounded-md border border-white/15 bg-[#1C1E21] px-4 py-2.5 text-sm text-white shadow-lg transition-all duration-150"
+      className="fixed bottom-4 right-4 left-4 sm:left-auto z-50 animate-fade-up flex items-center justify-between sm:justify-start gap-3 rounded-lg border border-[var(--border-strong)] bg-[var(--surface-elevated)] pl-4 pr-2 py-2 text-sm text-[var(--text-primary)] shadow-lg"
     >
-      {toast.type === 'success' ? (
-        <CheckCircle2 className="h-4 w-4 shrink-0 text-[#D1FE17]" />
-      ) : (
-        <AlertCircle className="h-4 w-4 shrink-0 text-red-400" />
-      )}
-      <span className="text-xs sm:text-sm font-medium">{toast.text}</span>
+      <div className="flex items-center gap-2.5 min-w-0">
+        {toast.type === 'success' ? (
+          <CheckCircle2
+            className="h-4 w-4 shrink-0 text-[var(--status-pass)]"
+            aria-hidden="true"
+          />
+        ) : (
+          <AlertCircle
+            className="h-4 w-4 shrink-0 text-[var(--status-fail)]"
+            aria-hidden="true"
+          />
+        )}
+        <span className="text-xs sm:text-sm font-medium truncate">
+          {toast.text}
+        </span>
+      </div>
       <button
         type="button"
         onClick={onDismiss}
         aria-label="Dismiss notification"
-        className="ml-1 inline-flex h-6 w-6 items-center justify-center rounded text-[#828282] hover:bg-white/10 hover:text-white transition-colors"
+        className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-md text-[var(--text-secondary)] hover:bg-white/10 hover:text-[var(--text-primary)] transition-colors duration-150"
       >
-        <X className="h-3.5 w-3.5" />
+        <X className="h-4 w-4" aria-hidden="true" />
       </button>
     </div>
   );

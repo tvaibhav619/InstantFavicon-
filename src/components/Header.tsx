@@ -1,30 +1,40 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Check, Download, Menu, X } from 'lucide-react';
-import { InputMode } from '../types/favicon';
 
 interface HeaderProps {
-  activeMode: InputMode;
+  activeSection: string;
   isExporting: boolean;
   justDownloadedZip: boolean;
-  onNavigateSource: (mode: InputMode) => void;
   onNavigateSection: (sectionId: string) => void;
   onDownloadZip: () => void;
 }
 
+const NAV_ITEMS = [
+  { id: 'studio', label: 'Studio' },
+  { id: 'previews', label: 'Previews' },
+  { id: 'checker', label: 'Checker' },
+  { id: 'export', label: 'Export' },
+] as const;
+
 export function Header({
-  activeMode,
+  activeSection,
   isExporting,
   justDownloadedZip,
-  onNavigateSource,
   onNavigateSection,
   onDownloadZip,
 }: HeaderProps) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
-  const handleSourceClick = (mode: InputMode) => {
-    setMobileMenuOpen(false);
-    onNavigateSource(mode);
-  };
+  useEffect(() => {
+    if (!mobileMenuOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setMobileMenuOpen(false);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [mobileMenuOpen]);
 
   const handleSectionClick = (id: string) => {
     setMobileMenuOpen(false);
@@ -32,12 +42,23 @@ export function Header({
   };
 
   return (
-    <header className="sticky top-0 z-30 border-b border-white/10 bg-[#000000]/95 backdrop-blur-md">
-      <div className="mx-auto flex h-14 sm:h-16 max-w-[1600px] items-center justify-between gap-4 md:gap-8 px-3 sm:px-6">
-        {/* Zone 1: Brand Wordmark */}
+    <header className="sticky top-0 z-30 border-b border-[var(--border-default)] bg-[var(--surface-canvas)]/95 backdrop-blur-md">
+      <a
+        href="#studio"
+        className="sr-only focus:not-sr-only focus:absolute focus:left-3 focus:top-3 focus:z-50 focus:rounded-md focus:bg-[var(--accent-lime)] focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-[var(--accent-lime-ink)]"
+      >
+        Skip to studio
+      </a>
+
+      <div className="mx-auto flex h-14 sm:h-16 max-w-[1480px] items-center justify-between gap-4 md:gap-8 px-4 sm:px-6 lg:px-8">
+        {/* Zone 1: Single-line Brand Wordmark */}
         <a
           href="#top"
-          className="flex items-center gap-2 whitespace-nowrap shrink-0 text-white hover:opacity-90 transition-opacity"
+          onClick={(e) => {
+            e.preventDefault();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          }}
+          className="inline-flex items-center gap-2.5 whitespace-nowrap shrink-0 text-[var(--text-primary)] hover:opacity-90 transition-opacity duration-150"
         >
           <svg
             width="24"
@@ -76,104 +97,70 @@ export function Header({
           </span>
         </a>
 
-        {/* Zone 2: Single-line Navigation Links */}
+        {/* Zone 2: 4 Clean Single-Line Nav Links */}
         <nav
           aria-label="Primary navigation"
-          className="hidden md:flex items-center gap-6 text-sm font-medium text-[#A3A3A3]"
+          className="hidden md:flex items-center gap-7 text-sm font-medium"
         >
-          <a
-            href="#studio"
-            onClick={(e) => {
-              e.preventDefault();
-              handleSourceClick('image');
-            }}
-            className={`whitespace-nowrap shrink-0 hover:text-white hover:underline underline-offset-4 transition-colors ${
-              activeMode === 'image' ? 'text-white' : ''
-            }`}
-          >
-            Image
-          </a>
-          <a
-            href="#studio"
-            onClick={(e) => {
-              e.preventDefault();
-              handleSourceClick('text');
-            }}
-            className={`whitespace-nowrap shrink-0 hover:text-white hover:underline underline-offset-4 transition-colors ${
-              activeMode === 'text' ? 'text-white' : ''
-            }`}
-          >
-            Text
-          </a>
-          <a
-            href="#studio"
-            onClick={(e) => {
-              e.preventDefault();
-              handleSourceClick('emoji');
-            }}
-            className={`whitespace-nowrap shrink-0 hover:text-white hover:underline underline-offset-4 transition-colors ${
-              activeMode === 'emoji' ? 'text-white' : ''
-            }`}
-          >
-            Emoji
-          </a>
-          <a
-            href="#previews"
-            onClick={(e) => {
-              e.preventDefault();
-              handleSectionClick('previews');
-            }}
-            className="whitespace-nowrap shrink-0 hover:text-white hover:underline underline-offset-4 transition-colors"
-          >
-            Previews
-          </a>
-          <a
-            href="#checker"
-            onClick={(e) => {
-              e.preventDefault();
-              handleSectionClick('checker');
-            }}
-            className="whitespace-nowrap shrink-0 hover:text-white hover:underline underline-offset-4 transition-colors"
-          >
-            Checker
-          </a>
-          <a
-            href="#export"
-            onClick={(e) => {
-              e.preventDefault();
-              handleSectionClick('export');
-            }}
-            className="whitespace-nowrap shrink-0 hover:text-white hover:underline underline-offset-4 transition-colors"
-          >
-            Export
-          </a>
+          {NAV_ITEMS.map(({ id, label }) => {
+            const isActive = activeSection === id;
+            return (
+              <a
+                key={id}
+                href={`#${id}`}
+                aria-current={isActive ? 'location' : undefined}
+                onClick={(e) => {
+                  e.preventDefault();
+                  handleSectionClick(id);
+                }}
+                className={`relative py-2 whitespace-nowrap shrink-0 transition-colors duration-150 ${
+                  isActive
+                    ? 'text-[var(--text-primary)]'
+                    : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+                }`}
+              >
+                {label}
+                {isActive && (
+                  <span
+                    aria-hidden="true"
+                    className="absolute inset-x-0 -bottom-[1px] h-[2px] rounded-full bg-[var(--accent-lime)]"
+                  />
+                )}
+              </a>
+            );
+          })}
         </nav>
 
-        {/* Zone 3: Primary Action (+ mobile menu toggle) */}
+        {/* Zone 3: Primary CTA (+ mobile menu trigger) */}
         <div className="flex items-center gap-2 shrink-0">
           <button
             type="button"
             onClick={() => setMobileMenuOpen((v) => !v)}
             aria-expanded={mobileMenuOpen}
+            aria-controls="mobile-nav-drawer"
             aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
-            className="inline-flex md:hidden h-9 w-9 items-center justify-center rounded-full border border-white/10 bg-[#0F1113] text-white/85 hover:bg-white/10 transition-colors"
+            className="inline-flex md:hidden h-11 w-11 items-center justify-center rounded-full border border-[var(--border-default)] bg-[var(--surface-panel)] text-[var(--text-primary)] hover:bg-[var(--surface-hover)] active:scale-[0.97] transition-[background-color,transform] duration-150"
           >
-            {mobileMenuOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
+            {mobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
           </button>
 
           <button
             type="button"
             onClick={onDownloadZip}
             disabled={isExporting}
-            className="inline-flex h-9 items-center gap-1.5 sm:gap-2 rounded-full bg-[#D1FE17] px-3.5 sm:px-5 text-xs sm:text-sm font-semibold text-[#1A1A1A] hover:brightness-95 active:scale-[0.98] disabled:opacity-60 transition-all whitespace-nowrap shrink-0"
+            className="inline-flex h-11 sm:h-10 items-center gap-2 rounded-full bg-[var(--accent-lime)] px-4 sm:px-5 text-xs sm:text-sm font-semibold text-[var(--accent-lime-ink)] hover:brightness-95 active:scale-[0.98] disabled:opacity-60 transition-[filter,transform,opacity] duration-150 whitespace-nowrap shrink-0"
           >
             {justDownloadedZip ? (
-              <Check className="h-3.5 w-3.5 sm:h-4 sm:w-4 stroke-[2.5]" />
+              <Check className="h-4 w-4 stroke-[2.5]" aria-hidden="true" />
             ) : (
-              <Download className="h-3.5 w-3.5 sm:h-4 sm:w-4 stroke-[2.25]" />
+              <Download className="h-4 w-4 stroke-[2.25]" aria-hidden="true" />
             )}
             <span className="hidden sm:inline">
-              {isExporting ? 'Packing...' : justDownloadedZip ? 'Downloaded' : 'Download All (.zip)'}
+              {isExporting
+                ? 'Packing...'
+                : justDownloadedZip
+                  ? 'Downloaded'
+                  : 'Download All (.zip)'}
             </span>
             <span className="sm:hidden">
               {isExporting ? 'Packing...' : justDownloadedZip ? 'Done' : 'Export'}
@@ -185,69 +172,33 @@ export function Header({
       {/* Mobile Navigation Drawer */}
       {mobileMenuOpen && (
         <nav
+          id="mobile-nav-drawer"
           aria-label="Mobile navigation"
-          className="md:hidden border-t border-white/10 bg-[#0F1113] px-4 py-3 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm font-medium text-[#A3A3A3]"
+          className="md:hidden animate-fade-up border-t border-[var(--border-default)] bg-[var(--surface-panel)] px-4 py-2"
         >
-          <a
-            href="#studio"
-            onClick={(e) => {
-              e.preventDefault();
-              handleSourceClick('image');
-            }}
-            className={`py-1.5 hover:text-white ${activeMode === 'image' ? 'text-white' : ''}`}
-          >
-            Image
-          </a>
-          <a
-            href="#studio"
-            onClick={(e) => {
-              e.preventDefault();
-              handleSourceClick('text');
-            }}
-            className={`py-1.5 hover:text-white ${activeMode === 'text' ? 'text-white' : ''}`}
-          >
-            Text
-          </a>
-          <a
-            href="#studio"
-            onClick={(e) => {
-              e.preventDefault();
-              handleSourceClick('emoji');
-            }}
-            className={`py-1.5 hover:text-white ${activeMode === 'emoji' ? 'text-white' : ''}`}
-          >
-            Emoji
-          </a>
-          <a
-            href="#previews"
-            onClick={(e) => {
-              e.preventDefault();
-              handleSectionClick('previews');
-            }}
-            className="py-1.5 hover:text-white"
-          >
-            Previews
-          </a>
-          <a
-            href="#checker"
-            onClick={(e) => {
-              e.preventDefault();
-              handleSectionClick('checker');
-            }}
-            className="py-1.5 hover:text-white"
-          >
-            Checker
-          </a>
-          <a
-            href="#export"
-            onClick={(e) => {
-              e.preventDefault();
-              handleSectionClick('export');
-            }}
-            className="py-1.5 hover:text-white"
-          >
-            Export
-          </a>
+          <div className="grid grid-cols-2 gap-1.5">
+            {NAV_ITEMS.map(({ id, label }) => {
+              const isActive = activeSection === id;
+              return (
+                <a
+                  key={id}
+                  href={`#${id}`}
+                  aria-current={isActive ? 'location' : undefined}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    handleSectionClick(id);
+                  }}
+                  className={`flex min-h-[44px] items-center rounded-md px-3 text-sm font-medium transition-colors duration-150 ${
+                    isActive
+                      ? 'bg-[var(--surface-elevated)] text-[var(--text-primary)]'
+                      : 'text-[var(--text-secondary)] hover:bg-[var(--surface-hover)] hover:text-[var(--text-primary)]'
+                  }`}
+                >
+                  {label}
+                </a>
+              );
+            })}
+          </div>
         </nav>
       )}
     </header>
